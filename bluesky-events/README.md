@@ -6,9 +6,9 @@ Allow about 20 minutes after workspace setup. The [illustrated tutorial](https:/
 
 ## Prepare the workspace
 
-You need a ready ScopeDB Cloud workspace, Go 1.26 or later, and Git. In Console, open **Home**, copy **ScopeDB API**, and create a workspace API key.
+You need a ready ScopeDB Cloud workspace, Go 1.27.3 or later, and Git. In Console, open **Home**, copy **ScopeDB API**, and create a workspace API key under **Credentials**.
 
-[catalog.json](catalog.json) defines the `guide_bluesky` schema, the append-only `events_raw` table, and the deduplicated `events` view (`FROM guide_bluesky.events_raw DISTINCT ON capture_id, event_id BY ingested_at DESC`). The collector applies this schema automatically on startup through the Go SDK Catalog API, or you can apply it ahead of time with `scope catalog apply --schema scopedb.guide_bluesky -f catalog.json --yes`. Query `guide_bluesky.events` for analysis so retries and inclusive source cursors do not inflate counts.
+[catalog.yaml](catalog.yaml) defines the `guide_bluesky` schema, the append-only `events_raw` table, and the deduplicated `events` view (`FROM guide_bluesky.events_raw DISTINCT ON capture_id, event_id BY ingested_at DESC`). The collector applies this schema automatically on startup through the Go SDK Catalog API, or you can apply it ahead of time with `scope catalog apply --schema scopedb.guide_bluesky -f catalog.yaml --yes`. Query `guide_bluesky.events` for analysis so retries and inclusive source cursors do not inflate counts.
 
 From the repository root:
 
@@ -20,7 +20,7 @@ export SCOPEDB_API_KEY="<your-api-key>"
 go run .
 ```
 
-The program uses `goscopedb` 0.7.0 for catalog management, queries, and writes. On startup it ensures `guide_bluesky.events_raw` and `guide_bluesky.events` exist and that capture `first` contains the 16 events in `sample.ndjson`; a complete sample is reused. Then it continuously subscribes to public Jetstream events and writes them under `live-first`, in batches of up to 500 rows or once per second while buffered data exists. There is no repeated capture/load step.
+The program uses `goscopedb` 0.11.0 for catalog management, queries, and writes. On startup it ensures `guide_bluesky.events_raw` and `guide_bluesky.events` exist and that capture `first` contains the 16 events in `sample.ndjson`; a complete sample is reused. Then it continuously subscribes to public Jetstream events and writes them under `live-first`, in batches of up to 500 rows or once per second while buffered data exists. There is no repeated capture/load step.
 
 Keep the terminal running while you query. Output such as `Committed 500 events for capture live-first` reports acknowledged writes. Ctrl+C flushes the remaining batch and closes the connection. The public live subscription needs no Bluesky account or key. See [Jetstream's documentation](https://bsky.network/docs/jetstream/) for its source contract.
 
@@ -81,4 +81,4 @@ go vet ./...
 go run . -capture-id checked-live -limit 1000
 ```
 
-`-limit` is an explicit bounded verification mode; the default has no event limit. Tests cover live writes and replay, large integers, idle flushing, cursor-based reconnection, and recovery after an unknown append. Checked with Go 1.26, the pinned SDK, and live Jetstream events on 2026-10-27.
+`-limit` is an explicit bounded verification mode; the default has no event limit. Automated tests cover live writes and replay, large integers, idle flushing, cursor-based reconnection, and recovery after an unknown append against local protocol fixtures.

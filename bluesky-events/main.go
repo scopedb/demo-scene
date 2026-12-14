@@ -88,7 +88,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	endpoint, key := os.Getenv("SCOPEDB_ENDPOINT"), os.Getenv("SCOPEDB_API_KEY")
 	if endpoint == "" || key == "" {
-		return errors.New("set SCOPEDB_ENDPOINT and SCOPEDB_API_KEY using Console > Connect")
+		return errors.New("set SCOPEDB_ENDPOINT and SCOPEDB_API_KEY from Console (Home and Credentials)")
 	}
 	httpClient := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	defer httpClient.CloseIdleConnections()

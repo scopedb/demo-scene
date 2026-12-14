@@ -65,7 +65,7 @@ func (r *appendRecorder) handler(t *testing.T, w http.ResponseWriter, request *h
 	w.Header().Set("Content-Type", "application/json")
 	if fail {
 		w.WriteHeader(http.StatusServiceUnavailable)
-		io.WriteString(w, `{"code":"unavailable","message":"response lost","details":{"status":"unknown"}}`)
+		io.WriteString(w, `{"error":{"code":"unavailable","message":"response lost","details":{"status":"unknown"}}}`)
 	} else {
 		fmt.Fprintf(w, `{"status":"committed","num_rows_inserted":%d}`, len(lines))
 	}

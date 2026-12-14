@@ -2,6 +2,10 @@
 
 Runnable examples, sample applications, and integrations that show how to ingest data into ScopeDB and answer practical questions with ScopeQL.
 
+## Try it live
+
+Explore **[askworld.dev](https://askworld.dev)** to try ScopeDB without local setup. Ask plain-language questions across live global streams (code, social, news, markets, gaming, and Earth data) and inspect the verifiable ScopeQL queries and results directly in the browser.
+
 ## Demos
 
 | Scene                                          | Question                                                          | Stack                                                                                               |

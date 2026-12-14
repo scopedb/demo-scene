@@ -94,31 +94,37 @@ loop:
 		if ctx.Err() != nil {
 			break
 		}
+		cycleCtx, cancelCycle := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
 		for _, release := range []string{"1.8", "1.9"} {
 			for _, gateway := range []string{"credit_card", "bank_transfer"} {
 				for attempt := 0; attempt < 3; attempt++ {
 					row := checkout(runID, &requestNumber, release, gateway, attempt)
 					payload, err := json.Marshal(row)
 					if err != nil {
+						cancelCycle()
 						loopErr = err
 						break loop
 					}
 					if _, err := fmt.Fprintln(out, string(payload)); err != nil {
+						cancelCycle()
 						loopErr = err
 						break loop
 					}
-					if err := stream.Send(ctx, row); err != nil {
-						if ctx.Err() == nil {
-							loopErr = err
-						}
+					if err := stream.Send(cycleCtx, row); err != nil {
+						cancelCycle()
+						loopErr = err
 						break loop
 					}
 					sentRows++
 				}
 			}
 		}
+		cancelCycle()
 		completedCycles++
 		if cycles > 0 && completedCycles >= cycles {
+			break
+		}
+		if ctx.Err() != nil {
 			break
 		}
 		timer := time.NewTimer(time.Second)

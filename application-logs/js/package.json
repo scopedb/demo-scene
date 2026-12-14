@@ -6,7 +6,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "scopedb": "0.3.0"
+    "scopedb": "0.6.0"
   },
   "scripts": {
     "start": "node checkout.mjs",
